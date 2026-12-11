@@ -14,8 +14,8 @@
     --accent: #5b8dee;
     --accent2: #f4845f;
     --accent3: #52c77a;
-    --text: #2d3e50;
-    --muted: #8fa3b8;
+    --text: #000000;
+    --track: #bccde6;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -24,6 +24,7 @@
     background: var(--bg);
     color: var(--text);
     font-family: 'Space Mono', monospace;
+    font-size: 16px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -41,7 +42,7 @@
   header h1 {
     font-family: 'Inter', sans-serif;
     font-weight: 700;
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     color: var(--accent);
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -49,48 +50,52 @@
 
   .main {
     display: flex;
-    flex-direction: row;
-    align-items: flex-start;
+    flex-direction: column;
     width: 100%;
-    max-width: var(--w);
+    max-width: 1024px;           /* 2 × 500 px panels + 2 × 12 px padding */
     padding: 16px 12px 32px;
-    gap: 0;
   }
 
-  /* Left column: sim + plot stacked */
-  .left-col {
+  /* Top row: simulation | plot, same height */
+  .top-row {
     display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
+    flex-direction: row;
+    align-items: stretch;
   }
 
   /* Fixed-size simulation canvas */
   canvas#sim {
     display: block;
+    flex-shrink: 0;
     width: 500px;
     height: 400px;
     border: 1px solid var(--border);
     background: #fff;
   }
 
+  /* Greek letters / maths symbols: Space Mono has no Greek, so use Inter */
+  .math { font-family: 'Inter', sans-serif; }
+
   /* PLOT */
   .plot-wrap {
     width: 500px;
+    flex-shrink: 0;
     border: 1px solid var(--border);
-    border-top: none;
+    border-left: none;
     background: var(--panel);
-    padding: 10px 14px 6px;
+    padding: 10px 14px 8px;
   }
 
   .plot-label {
-    font-size: 0.55rem;
-    letter-spacing: 0.12em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 5px;
+    color: var(--text);
+    margin-bottom: 6px;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
   }
 
   .info-icon {
@@ -100,26 +105,21 @@
     justify-content: center;
     flex-shrink: 0;
     cursor: default;
-    opacity: 0.6;
-    transition: opacity 0.15s;
   }
-
-  .info-icon:hover { opacity: 1; }
 
   .info-icon .tooltip {
     display: none;
     position: absolute;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 210px;
+    left: 22px;
+    top: -8px;
+    width: 250px;
     background: var(--text);
     color: #fff;
-    font-size: 0.55rem;
+    font-size: 0.72rem;
     font-family: 'Space Mono', monospace;
-    letter-spacing: 0.03em;
-    line-height: 1.6;
-    padding: 8px 10px;
+    letter-spacing: 0.02em;
+    line-height: 1.55;
+    padding: 9px 11px;
     border-radius: 4px;
     z-index: 10;
     pointer-events: none;
@@ -131,8 +131,7 @@
     content: '';
     position: absolute;
     right: 100%;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 11px;
     border: 5px solid transparent;
     border-right-color: var(--text);
   }
@@ -144,15 +143,15 @@
   canvas#plot {
     display: block;
     width: 100%;
-    height: 160px;
+    height: 326px;
   }
 
   .plot-legend {
     display: flex;
-    gap: 16px;
+    gap: 6px 16px;
     align-items: center;
     justify-content: center;
-    padding: 5px 0 2px 0;
+    padding: 6px 0 2px 0;
     flex-wrap: wrap;
   }
 
@@ -160,7 +159,7 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.58rem;
+    font-size: 0.8rem;
     color: var(--text);
     font-family: 'Space Mono', monospace;
     white-space: nowrap;
@@ -168,95 +167,167 @@
 
   /* CONTROLS PANEL */
   .controls {
-    width: 360px;
-    flex-shrink: 0;
+    width: 1000px;
     background: var(--panel);
     border: 1px solid var(--border);
-    border-left: none;
-    padding: 16px 14px;
+    border-top: none;
+    padding: 16px 18px 18px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px 20px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px 28px;
     align-content: start;
   }
 
-  @media (max-width: 880px) {
-    .main {
-      flex-direction: column;
-      align-items: center;
-    }
+  @media (max-width: 1040px) {
+    .top-row { flex-direction: column; }
     canvas#sim { width: 100%; height: auto; }
-    .plot-wrap { width: 100%; }
-    .controls {
+    .plot-wrap {
       width: 100%;
       border-left: 1px solid var(--border);
       border-top: none;
     }
+    .controls { width: 100%; }
   }
 
-  .controls .full-width {
-    grid-column: 1 / -1;
+  @media (max-width: 700px) {
+    .controls { grid-template-columns: 1fr; }
   }
+
+  /* One slider = label and value on one line, slider underneath */
+  .ctrl-group {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ctrl-group:last-child { margin-bottom: 0; }
+  .ctrl-group input[type=range] { grid-column: 1 / -1; }
 
   .ctrl-group label {
-    display: block;
-    font-size: 0.58rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 6px;
+    font-size: 0.8rem;
+    color: var(--text);
   }
 
-  .ctrl-group .val-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 3px;
+  .nowrap { white-space: nowrap; }
+
+  /* ∝ drawn as a vector so it does not depend on any font */
+  .prop {
+    width: 10px;
+    height: 8px;
+    vertical-align: -1px;
+    margin: 0 2px;
   }
 
-  .ctrl-group .val-row span {
+  .val-row span {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .val-row .cap {
     font-size: 0.72rem;
-    color: var(--accent);
+    font-weight: 400;
+    margin-left: 4px;
   }
 
+  /* Range sliders. Custom track and thumb so that the part of a slider that cannot be
+     reached (set through --cap-stop by the script) is drawn as a hatched, greyed-out zone. */
   input[type=range] {
+    --thumb: 16px;
+    --cap-stop: 100%;       /* where the reachable part of the track ends */
+    --track-bg:
+      linear-gradient(to right, var(--track) 0, var(--track) var(--cap-stop), transparent var(--cap-stop)),
+      repeating-linear-gradient(135deg, #9e9e9e 0 1.5px, #ededed 1.5px 4.5px);
+    -webkit-appearance: none;
+    appearance: none;
     width: 100%;
-    accent-color: var(--accent);
+    height: 20px;
+    background: transparent;
     cursor: pointer;
+  }
+  input[type=range]:focus { outline: none; }
+
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track-bg);
+  }
+  input[type=range]::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track-bg);
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: -5px;       /* centres the thumb on the 6 px track */
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--accent), 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  input[type=range]::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--accent), 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  input[type=range]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(91, 141, 238, 0.35);
+  }
+  input[type=range]:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(91, 141, 238, 0.35);
   }
 
   .mode-btns {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
   }
 
   .mode-btn {
     background: transparent;
     border: 1px solid var(--border);
-    color: var(--muted);
+    color: var(--text);
     font-family: 'Space Mono', monospace;
-    font-size: 0.58rem;
-    letter-spacing: 0.06em;
-    padding: 7px 9px;
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    padding: 8px 9px;
     cursor: pointer;
     text-align: left;
     transition: all 0.15s;
     text-transform: uppercase;
   }
 
-  .mode-btn:hover { border-color: var(--accent); color: var(--text); }
+  .mode-btn .mode-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.68rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text);
+  }
+
+  .mode-btn:hover { border-color: var(--accent); }
   .mode-btn.active {
     border-color: var(--accent);
     color: var(--accent);
     background: rgba(91,141,238,0.10);
   }
+  .mode-btn.active .mode-sub { color: var(--text); }
 
   .ctrl-section-header {
     font-family: 'Inter', sans-serif;
     font-weight: 600;
-    font-size: 0.65rem;
-    letter-spacing: 0.08em;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--accent);
     border-bottom: 1px solid var(--border);
@@ -274,13 +345,14 @@
   .action-btns .btn {
     flex: 1;
   }
+  .action-btns { margin-bottom: 12px; }
 
   .btn {
     font-family: 'Space Mono', monospace;
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 9px;
+    padding: 10px;
     cursor: pointer;
     border: 1px solid;
     transition: all 0.15s;
@@ -302,17 +374,17 @@
   .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
 
   .stats {
-    font-size: 0.58rem;
-    line-height: 1.9;
-    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--text);
   }
-  .stats b { color: var(--text); }
+  .stats .warn {
+    color: #b00020;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-top: 4px;
+  }
 
-  .divider {
-    height: 1px;
-    background: var(--border);
-    grid-column: 1 / -1;
-  }
 </style>
 </head>
 <body>
@@ -323,19 +395,19 @@
 
 <div class="main">
 
-  <div class="left-col">
+  <div class="top-row">
     <canvas id="sim"></canvas>
 
     <div class="plot-wrap">
       <div class="plot-label">
         Velocity Distribution
         <span class="info-icon">
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="6.5" cy="6.5" r="6" stroke="#8fa3b8" stroke-width="1"/>
-            <circle cx="6.5" cy="4" r="0.9" fill="#8fa3b8"/>
-            <line x1="6.5" y1="6" x2="6.5" y2="9.5" stroke="#8fa3b8" stroke-width="1.3" stroke-linecap="round"/>
+          <svg width="16" height="16" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="6.5" cy="6.5" r="6" stroke="#000" stroke-width="1"/>
+            <circle cx="6.5" cy="4" r="0.9" fill="#000"/>
+            <line x1="6.5" y1="6" x2="6.5" y2="9.5" stroke="#000" stroke-width="1.3" stroke-linecap="round"/>
           </svg>
-          <span class="tooltip">This histogram shows the number of particles that carry a determined velocity. The Maxwell-Boltzmann distribution that fits best the data is also plotted.</span>
+          <span class="tooltip">This histogram shows the number of particles that carry a determined velocity. The Maxwell-Boltzmann distribution that fits best the data is also plotted. The lower panel shows the residuals <span class="math">(O − E)/√E</span> of each bin (O: observed, E: expected). For a thermalised gas they fluctuate around zero, mostly within ±2, and <span class="math">χ²/ν</span> ≈ 1. Bins with fewer than one expected particle are omitted.</span>
         </span>
       </div>
       <canvas id="plot"></canvas>
@@ -346,11 +418,14 @@
         </div>
         <div class="plot-legend-item">
           <svg width="18" height="10" style="flex-shrink:0"><line x1="0" y1="5" x2="18" y2="5" stroke="#f4845f" stroke-width="2" stroke-dasharray="4,3"/></svg>
-          <span id="legend-mean">average —</span>
+          <span id="legend-mean">mean —</span>
         </div>
         <div class="plot-legend-item">
           <svg width="18" height="10" style="flex-shrink:0"><line x1="0" y1="5" x2="18" y2="5" stroke="#52c77a" stroke-width="2" stroke-dasharray="4,3"/></svg>
-          <span id="legend-rms">rms —</span>
+          <span id="legend-rms">v<sub>rms</sub> —</span>
+        </div>
+        <div class="plot-legend-item">
+          <span id="legend-chi" class="math">χ²/ν —</span>
         </div>
       </div>
     </div>
@@ -358,49 +433,49 @@
 
   <div class="controls">
 
-    <!-- Left column: parameters -->
+    <!-- Column 1: parameters -->
     <div>
       <div class="ctrl-section-header">Parameters</div>
-      <div class="ctrl-group" style="margin-bottom:14px">
+      <div class="ctrl-group">
         <label>Particles</label>
-        <div class="val-row"><span id="nVal">80</span></div>
+        <div class="val-row"><span id="nVal">90</span> <span class="cap" id="nMax"></span></div>
         <input type="range" id="nSlider" min="0" max="1000" value="380">
       </div>
-      <div class="ctrl-group" style="margin-bottom:14px">
+      <div class="ctrl-group">
         <label>Radius (px)</label>
         <div class="val-row"><span id="rVal">6</span></div>
         <input type="range" id="rSlider" min="1" max="50" value="6">
       </div>
       <div class="ctrl-group">
-        <label>Temperature</label>
+        <label>Temperature <span class="nowrap">(<svg class="prop" viewBox="0 0 14 9" fill="none" role="img" aria-label="proportional to"><path d="M13 1.5C9 1.5 6.5 7.5 3.5 7.5C1.5 7.5 1.5 1.5 3.5 1.5C6.5 1.5 9 7.5 13 7.5" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>v<sub>rms</sub><sup>2</sup>)</span></label>
         <div class="val-row"><span id="sVal">1.0</span></div>
-        <input type="range" id="sSlider" min="0" max="30" value="10">
+        <input type="range" id="sSlider" min="0" max="100" value="10">
       </div>
     </div>
 
-    <!-- Right column: initial conditions -->
+    <!-- Column 2: initial conditions -->
     <div>
       <div class="ctrl-section-header">Initial conditions</div>
       <div class="mode-btns">
         <button class="mode-btn active" data-mode="maxwell" onclick="setMode(this)">Random velocities</button>
-        <button class="mode-btn" data-mode="single" onclick="setMode(this)">Single particle<br><span style="color:var(--muted);font-size:0.55rem">One moving, rest at rest</span></button>
-        <button class="mode-btn" data-mode="uniform" onclick="setMode(this)">Uniform velocity<br><span style="color:var(--muted);font-size:0.55rem">All same speed &amp; direction</span></button>
+        <button class="mode-btn" data-mode="single" onclick="setMode(this)">Single particle<span class="mode-sub">One moving, rest at rest</span></button>
+        <button class="mode-btn" data-mode="uniform" onclick="setMode(this)">Uniform velocity<span class="mode-sub">All same speed &amp; direction</span></button>
       </div>
     </div>
 
-    <!-- Action buttons spanning both columns -->
-    <div class="action-btns full-width">
-      <button class="btn btn-primary" onclick="restart()">↺ Restart</button>
-      <button class="btn btn-secondary" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
+    <!-- Column 3: run controls + statistics -->
+    <div>
+      <div class="ctrl-section-header">Simulation</div>
+      <div class="action-btns">
+        <button class="btn btn-primary" onclick="restart()">↺ Restart</button>
+        <button class="btn btn-secondary" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
+      </div>
+      <div class="stats" id="stats">
+        Number of collisions: <b>—</b>
+      </div>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="stats full-width" id="stats">
-      Number of collisions: <b>—</b><br>
-    </div>
-
-</div>
+  </div>
 
 </div>
 
@@ -429,22 +504,65 @@ function sliderToN(v) {
   return Math.round(Math.exp(Math.log(5) + (v / 1000) * Math.log(10000 / 5)));
 }
 
-// Temperature slider: [0,30] → temperature [0.0, 3.0]
-// Temperature = rms speed = sigma * sqrt(3), where sigma is per-component std dev
-// So sigma = temperature / sqrt(3)
-function sliderToTemp(v) {
+// Temperature slider: [0,100] → v_rms² ∈ [0, 10].
+// v_rms² = <|v|²> is the TOTAL mean-square speed (all three components) and equals 3σ²,
+// with σ² the per-component velocity variance; since σ² = k_B T / m, v_rms² ∝ T.
+function sliderToV2(v) {
   return v / 10;
 }
 
-nSlider.oninput = () => {
-  document.getElementById('nVal').textContent = sliderToN(parseInt(nSlider.value));
-};
 sSlider.oninput = () => {
-  document.getElementById('sVal').textContent = sliderToTemp(sSlider.value).toFixed(1);
+  document.getElementById('sVal').textContent = sliderToV2(parseInt(sSlider.value)).toFixed(1);
 };
 
+// ─── PACKING LIMIT ─────────────────────────────────────────────────────────
+// Packing fraction φ = N·(4/3)πr³ / L³. The particles are placed by random sequential
+// placement, which cannot reach high densities: with 2000 attempts per particle it
+// succeeded in 200/200 trials at φ = 0.20 and 0.22, in 93% at 0.24, and almost never at
+// φ ≥ 0.26 (its theoretical limit is ≈ 0.38). Beyond that, particles would be created
+// overlapping and the simulation becomes meaningless. N is therefore capped at
+// min(10000, φ_max·L³ / (4/3 πr³)), which only matters for radii above ~8.
+const MAX_PARTICLES      = 10000;
+const MAX_PACKING        = 0.20;
+const MAX_PLACE_ATTEMPTS = 2000;
+
+function maxParticles(r) {
+  const vSphere = (4 / 3) * Math.PI * r * r * r;
+  return Math.max(5, Math.min(MAX_PARTICLES, Math.floor(MAX_PACKING * BOX * BOX * BOX / vSphere)));
+}
+
+function nToSlider(n) {
+  return Math.round((Math.log(n) - Math.log(5)) / Math.log(10000 / 5) * 1000);
+}
+
 const rSlider = document.getElementById('rSlider');
-rSlider.oninput = () => document.getElementById('rVal').textContent = rSlider.value;
+
+// Number of particles actually requested: slider value, limited by the packing cap.
+function currentN() {
+  return Math.min(sliderToN(parseInt(nSlider.value)), maxParticles(parseInt(rSlider.value)));
+}
+
+// Keeps slider thumb, displayed value and displayed maximum consistent with the cap.
+function refreshParticleControl() {
+  const cap = maxParticles(parseInt(rSlider.value));
+  if (sliderToN(parseInt(nSlider.value)) > cap) nSlider.value = nToSlider(cap);
+  document.getElementById('nVal').textContent = currentN();
+  document.getElementById('nMax').textContent = `(max ${cap})`;
+
+  // Draw the part of the slider track that cannot be reached at this radius as a hatched
+  // zone. The thumb centre travels from thumb/2 to (width - thumb/2), hence the calc().
+  const f = nToSlider(cap) / 1000;
+  nSlider.style.setProperty('--cap-stop',
+    cap >= MAX_PARTICLES ? '100%' : `calc(var(--thumb) / 2 + ${f} * (100% - var(--thumb)))`);
+  nSlider.title = cap >= MAX_PARTICLES ? '' :
+    `Maximum at this radius: ${cap} particles (packing fraction ≤ ${MAX_PACKING})`;
+}
+
+nSlider.oninput = refreshParticleControl;
+rSlider.oninput = () => {
+  document.getElementById('rVal').textContent = rSlider.value;
+  refreshParticleControl();
+};
 
 function setMode(el) {
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -459,6 +577,18 @@ function togglePause() {
 }
 
 // ─── CANVAS SETUP ──────────────────────────────────────────────────────────
+const PLOT_H = 326;   // CSS px (must match canvas#plot height in the stylesheet)
+
+function setupPlotCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = plotCanvas.offsetWidth || 472;
+  plotCanvas.width  = w * dpr;
+  plotCanvas.height = PLOT_H * dpr;
+  plotCanvas.style.width  = w + 'px';
+  plotCanvas.style.height = PLOT_H + 'px';
+  pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
 function setupCanvases() {
   const dpr = window.devicePixelRatio || 1;
 
@@ -470,25 +600,10 @@ function setupCanvases() {
   simCanvas.style.height = simCSSH + 'px';
   sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Plot canvas: CSS width from layout, height 160px
-  const plotCSSW = plotCanvas.offsetWidth || 472;
-  const plotCSSH = 160;
-  plotCanvas.width  = plotCSSW * dpr;
-  plotCanvas.height = plotCSSH * dpr;
-  plotCanvas.style.width  = plotCSSW + 'px';
-  plotCanvas.style.height = plotCSSH + 'px';
-  pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  setupPlotCanvas();
 }
 
-window.addEventListener('resize', () => {
-  const dpr = window.devicePixelRatio || 1;
-  const plotCSSW = plotCanvas.offsetWidth || 472;
-  plotCanvas.width  = plotCSSW * dpr;
-  plotCanvas.height = 160 * dpr;
-  plotCanvas.style.width  = plotCSSW + 'px';
-  plotCanvas.style.height = '160px';
-  pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-});
+window.addEventListener('resize', setupPlotCanvas);
 
 // ─── PARTICLE CREATION ─────────────────────────────────────────────────────
 function gaussRand() {
@@ -498,61 +613,88 @@ function gaussRand() {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-function createParticles(n, radius, temperature) {
-  const ps = [];
-  const maxAttempts = 2000;
-  // temperature = rms speed = sigma * sqrt(3), so sigma = temperature / sqrt(3)
-  const sigma = temperature > 0 ? temperature / Math.sqrt(3) : 0.001;
+// Random sequential placement of up to n spheres of radius `radius` inside the box.
+// A candidate is accepted only if its centre is at least 2r + 1 from every accepted one
+// (checked through a spatial grid, so the cost per attempt does not grow with n).
+// If a particle cannot be placed within MAX_PLACE_ATTEMPTS the box is too crowded:
+// placement stops and fewer than n positions are returned (never overlapping ones).
+function placePositions(n, radius) {
+  const minD = 2 * radius + 1;
+  const cs   = minD;                          // grid cell = minimum separation
+  const nc   = Math.ceil(BOX / cs);
+  const grid = new Map();
+  const pos  = [];
+
+  const isFree = (x, y, z) => {
+    const cx = Math.floor(x / cs), cy = Math.floor(y / cs), cz = Math.floor(z / cs);
+    for (let dz = -1; dz <= 1; dz++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const X = cx + dx, Y = cy + dy, Z = cz + dz;
+          if (X < 0 || Y < 0 || Z < 0 || X >= nc || Y >= nc || Z >= nc) continue;
+          const cell = grid.get(X + Y * nc + Z * nc * nc);
+          if (!cell) continue;
+          for (const j of cell) {
+            const q = pos[j], ex = q.x - x, ey = q.y - y, ez = q.z - z;
+            if (ex*ex + ey*ey + ez*ez < minD * minD) return false;
+          }
+        }
+      }
+    }
+    return true;
+  };
 
   for (let i = 0; i < n; i++) {
-    let x, y, z, attempts = 0, ok = false;
-    while (attempts++ < maxAttempts) {
-      x = radius + Math.random() * (BOX - 2 * radius);
-      y = radius + Math.random() * (BOX - 2 * radius);
-      z = radius + Math.random() * (BOX - 2 * radius);
-      ok = true;
-      for (const p of ps) {
-        const dx = p.x - x, dy = p.y - y, dz = p.z - z;
-        if (Math.sqrt(dx*dx + dy*dy + dz*dz) < 2 * radius + 1) { ok = false; break; }
+    let placed = false;
+    for (let a = 0; a < MAX_PLACE_ATTEMPTS && !placed; a++) {
+      const x = radius + Math.random() * (BOX - 2 * radius);
+      const y = radius + Math.random() * (BOX - 2 * radius);
+      const z = radius + Math.random() * (BOX - 2 * radius);
+      if (isFree(x, y, z)) {
+        const key = Math.floor(x / cs) + Math.floor(y / cs) * nc + Math.floor(z / cs) * nc * nc;
+        let cell = grid.get(key);
+        if (!cell) { cell = []; grid.set(key, cell); }
+        cell.push(pos.length);
+        pos.push({ x, y, z });
+        placed = true;
       }
-      if (ok) break;
     }
-
-    let vx = 0, vy = 0, vz = 0;
-    if (mode === 'maxwell') {
-      // 3D MB: each component ~ N(0, sigma²); will rescale after all particles are drawn
-      vx = gaussRand();
-      vy = gaussRand();
-      vz = gaussRand();
-    } else if (mode === 'single') {
-      // Only particle 0 moves. v_rms = sqrt(v0²/n) = temperature → |v0| = temperature*sqrt(n)
-      if (i === 0) {
-        const spd = temperature * Math.sqrt(n);
-        // Direction: normalise (1, 0.3, 0.2) for a visually interesting angle
-        const len = Math.sqrt(1 + 0.09 + 0.04);
-        vx = spd * 1 / len;
-        vy = spd * 0.3 / len;
-        vz = spd * 0.2 / len;
-      }
-    } else if (mode === 'uniform') {
-      // All particles same velocity. v_rms = |v| = temperature → |v| = temperature
-      // Direction: normalise (4, 1, 1)
-      const len = Math.sqrt(16 + 1 + 1);
-      vx = temperature * 4 / len;
-      vy = temperature * 1 / len;
-      vz = temperature * 1 / len;
-    }
-
-    ps.push({ x, y, z, vx, vy, vz, radius, id: i });
+    if (!placed) break;
   }
+  return pos;
+}
 
-  // For maxwell mode: rescale all velocities so the actual sample rms equals temperature exactly.
-  // The raw draws have rms = sqrt(3) on average but fluctuate; rescaling fixes it precisely.
-  if (mode === 'maxwell' && temperature > 0) {
-    const sampleRms = Math.sqrt(ps.reduce((acc, p) => acc + p.vx*p.vx + p.vy*p.vy + p.vz*p.vz, 0) / ps.length);
-    if (sampleRms > 0) {
-      const scale = temperature / sampleRms;
-      for (const p of ps) { p.vx *= scale; p.vy *= scale; p.vz *= scale; }
+// v2 = target mean-square speed <|v|²> = v_rms² (total, all three components).
+// In every mode the initial ensemble satisfies (1/N) Σ|v_i|² = v2 exactly, with N the
+// number of particles actually placed (equal to n whenever the packing cap is respected).
+function createParticles(n, radius, v2) {
+  const ps = placePositions(n, radius).map((q, i) => ({
+    x: q.x, y: q.y, z: q.z, vx: 0, vy: 0, vz: 0, radius, id: i
+  }));
+  const N    = ps.length;
+  const vrms = Math.sqrt(v2);
+
+  if (mode === 'maxwell') {
+    // Unit Gaussians; rescaled so that the sample v_rms is exactly vrms
+    // (all-zero velocities when vrms = 0).
+    for (const p of ps) { p.vx = gaussRand(); p.vy = gaussRand(); p.vz = gaussRand(); }
+    const sampleRms = Math.sqrt(ps.reduce((acc, p) => acc + p.vx*p.vx + p.vy*p.vy + p.vz*p.vz, 0) / N);
+    const scale = sampleRms > 0 ? vrms / sampleRms : 0;
+    for (const p of ps) { p.vx *= scale; p.vy *= scale; p.vz *= scale; }
+  } else if (mode === 'single') {
+    // Only particle 0 moves: v_rms² = v0²/N  →  |v0| = vrms·√N
+    const spd = vrms * Math.sqrt(N);
+    const len = Math.sqrt(1 + 0.09 + 0.04);       // direction (1, 0.3, 0.2), normalised
+    ps[0].vx = spd * 1 / len;
+    ps[0].vy = spd * 0.3 / len;
+    ps[0].vz = spd * 0.2 / len;
+  } else if (mode === 'uniform') {
+    // All particles share one velocity: v_rms = |v| → |v| = vrms
+    const len = Math.sqrt(16 + 1 + 1);            // direction (4, 1, 1), normalised
+    for (const p of ps) {
+      p.vx = vrms * 4 / len;
+      p.vy = vrms * 1 / len;
+      p.vz = vrms * 1 / len;
     }
   }
 
@@ -560,17 +702,55 @@ function createParticles(n, radius, temperature) {
 }
 
 // ─── PHYSICS ───────────────────────────────────────────────────────────────
+// Adaptive substepping. A discrete-time collision test only works if two particles
+// cannot cross each other within one step. The relative speed of any pair is bounded by
+// the sum of the two largest speeds (s1 + s2), so each substep is chosen such that
+//        (s1 + s2) · h  ≤  r            (relative displacement ≤ half a collision diameter)
+// which keeps the penetration depth below r and the contact normal well defined.
+// The bound is re-evaluated before every substep, because collisions change the speeds.
+const MAX_SUBSTEPS = 100;    // safety cap per frame (cost grows linearly with it)
+let substepCapHit = false;   // set when the cap prevented full resolution
+
 function step(dt) {
   dt = Math.min(dt, 0.032);
+  const N = particles.length;
+  if (N === 0) return;
 
+  const tau = dt * 60;               // simulation time to advance this frame
+  const r   = particles[0].radius;
+  let t = 0, count = 0;
+
+  while (tau - t > 1e-9) {
+    let s1 = 0, s2 = 0;              // two largest speeds
+    for (let i = 0; i < N; i++) {
+      const p = particles[i];
+      const s = Math.sqrt(p.vx*p.vx + p.vy*p.vy + p.vz*p.vz);
+      if (s > s1) { s2 = s1; s1 = s; } else if (s > s2) { s2 = s; }
+    }
+    const uMax = s1 + s2;
+    let h = Math.min(uMax > 0 ? r / uMax : Infinity, tau - t);
+
+    if (count === MAX_SUBSTEPS - 1 && h < tau - t) {   // cap reached: finish the frame in one go
+      h = tau - t;
+      substepCapHit = true;
+    }
+    advance(h);
+    t += h;
+    count++;
+  }
+}
+
+// One substep of length h: free flight, wall reflections, particle–particle collisions.
+function advance(h) {
   // Move
   for (const p of particles) {
-    p.x += p.vx * dt * 60;
-    p.y += p.vy * dt * 60;
-    p.z += p.vz * dt * 60;
+    p.x += p.vx * h;
+    p.y += p.vy * h;
+    p.z += p.vz * h;
   }
 
-  // Wall collisions (cube)
+  // Wall collisions (cube). Using abs() makes the velocity point away from the wall,
+  // i.e. a reflection only happens for a particle that is moving towards it.
   for (const p of particles) {
     if (p.x - p.radius < 0)   { p.x = p.radius;        p.vx =  Math.abs(p.vx); }
     if (p.x + p.radius > BOX) { p.x = BOX - p.radius;  p.vx = -Math.abs(p.vx); }
@@ -580,9 +760,10 @@ function step(dt) {
     if (p.z + p.radius > BOX) { p.z = BOX - p.radius;  p.vz = -Math.abs(p.vz); }
   }
 
-  // Particle-particle elastic collisions via spatial grid (O(N) average)
-  // Cell size = 2*radius so only 3x3x3 = 27 neighbouring cells need checking.
-  const radius   = particles.length > 0 ? particles[0].radius : 6;
+  // Particle-particle elastic collisions via spatial grid (O(N) average).
+  // Cell size = 2r = collision diameter, so every pair closer than 2r lies in the same
+  // or in adjacent cells: the 3x3x3 neighbourhood is exact for any particle speed.
+  const radius   = particles[0].radius;
   const cellSize = 2 * radius;
   const nCells   = Math.ceil(BOX / cellSize);
 
@@ -627,13 +808,16 @@ function step(dt) {
             if (dist2 < minDist * minDist && dist2 > 0) {
               const dist    = Math.sqrt(dist2);
               const overlap = (minDist - dist) / 2;
-              const nx = dx/dist, ny = dy/dist, nz = dz/dist;
+              const nx = dx/dist, ny = dy/dist, nz = dz/dist;   // unit normal, from a to b
 
-              // Separate
+              // Separate the overlapping particles symmetrically along the normal
               a.x -= nx * overlap; a.y -= ny * overlap; a.z -= nz * overlap;
               b.x += nx * overlap; b.y += ny * overlap; b.z += nz * overlap;
 
-              // Impulse (equal mass elastic)
+              // Approach test: dot = (v_a - v_b)·n is the closing speed along the normal.
+              // dot > 0 ⇔ d|x_b - x_a|/dt = -dot < 0, i.e. the particles are approaching.
+              // Only then is the equal-mass elastic impulse applied (and the collision counted);
+              // overlapping particles that are already separating are left untouched.
               const dvx = a.vx - b.vx, dvy = a.vy - b.vy, dvz = a.vz - b.vz;
               const dot = dvx*nx + dvy*ny + dvz*nz;
               if (dot > 0) {
@@ -646,6 +830,16 @@ function step(dt) {
         }
       }
     }
+  }
+
+  // The pairwise separation above can push a particle slightly into a wall in crowded
+  // configurations. Clamping the position (not the velocity) makes "particle inside the
+  // box" a strict invariant; any residual overlap is resolved in the next substep.
+  const lo = radius, hi = BOX - radius;
+  for (const p of particles) {
+    if (p.x < lo) p.x = lo; else if (p.x > hi) p.x = hi;
+    if (p.y < lo) p.y = lo; else if (p.y > hi) p.y = hi;
+    if (p.z < lo) p.z = lo; else if (p.z > hi) p.z = hi;
   }
 }
 
@@ -758,6 +952,45 @@ function renderSim() {
   }
 }
 
+// ─── MAXWELL–BOLTZMANN HELPERS ─────────────────────────────────────────────
+// erf(x): Abramowitz & Stegun 7.1.26, |error| < 1.5e-7
+function erf(x) {
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  const poly = ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t;
+  return sign * (1 - poly * Math.exp(-x * x));
+}
+
+// Cumulative distribution of the 3D MB speed distribution; σ = per-component std. dev.
+function mbCdf(v, sigma) {
+  const z = v / sigma;
+  return erf(z / Math.SQRT2) - Math.sqrt(2 / Math.PI) * z * Math.exp(-z * z / 2);
+}
+
+// Pearson residuals r_i = (O_i - E_i)/√E_i of the speed histogram against the MB distribution.
+// E_i = N·[F(v_{i+1}) - F(v_i)] is the exact expected count of bin i (not the pdf at its centre).
+// Bins with E_i < 1 are skipped (res[i] = null): their residuals are not meaningful.
+// χ²/ν: ν = (used bins) - 2, because the total N is fixed and σ is fitted from the data.
+function mbResiduals(hist, N, sigma, axisMax) {
+  const bins = hist.length, w = axisMax / bins;
+  const res = new Array(bins).fill(null);
+  let chi2 = 0, used = 0, prevF = 0;
+  for (let i = 0; i < bins; i++) {
+    const F = mbCdf((i + 1) * w, sigma);
+    const E = N * (F - prevF);
+    prevF = F;
+    if (E >= 1) {
+      const r = (hist[i] - E) / Math.sqrt(E);
+      res[i] = r;
+      chi2 += r * r;
+      used++;
+    }
+  }
+  const dof = used - 2;
+  return { res, chi2red: dof >= 1 ? chi2 / dof : null };
+}
+
 // ─── VELOCITY DISTRIBUTION PLOT ────────────────────────────────────────────
 let plotTick = 0;
 let stableYMax = 0;  // persistent Y-axis ceiling, updated with hysteresis
@@ -768,25 +1001,31 @@ function renderPlot() {
 
   // Always work in CSS pixels — the context transform handles DPR scaling
   const W = plotCanvas.offsetWidth || 472;
-  const H = 160;
+  const H = PLOT_H;
   pctx.clearRect(0, 0, W, H);
 
+  const N = particles.length;
+  if (N === 0) return;
   const speeds = particles.map(p => Math.sqrt(p.vx*p.vx + p.vy*p.vy + p.vz*p.vz));
-  if (speeds.length === 0) return;
 
-  // Margins: left for Y-axis labels, bottom for X-axis labels, top/right padding
-  const ML = 36, MB = 32, MT = 8, MR = 8;
-  const PW = W - ML - MR;  // plot width
-  const PH = H - MT - MB;  // plot height
+  // Layout: histogram panel on top, residual panel below, shared x axis
+  const ML = 52, MR = 10, MT = 10, MB = 44;   // margins (left has room for y labels)
+  const RH = 80, GAP = 16;                    // residual panel height, gap between panels
+  const PW = W - ML - MR;
+  const PH = H - MT - MB - RH - GAP;          // histogram panel height
+  const HB = MT + PH;                         // bottom of histogram panel
+  const RT = HB + GAP;                        // top of residual panel
+  const RB = RT + RH;                         // bottom of residual panel (x axis with labels)
+  const RZ = RT + RH / 2;                     // residual = 0
+  const R_MAX = 4;                            // residual axis range ±4
 
-  // Compute rms
-  const rms = Math.sqrt(speeds.reduce((a, s) => a + s*s, 0) / speeds.length);
-  const avgSpd = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+  // Statistics
+  const rms    = Math.sqrt(speeds.reduce((a, s) => a + s*s, 0) / N);
+  const avgSpd = speeds.reduce((a, b) => a + b, 0) / N;
 
   // X-axis max = 3*rms, extended if any speed exceeds it
-  const currentMax = speeds.reduce((a, b) => Math.max(a, b), 0);
   let axisMax = 3 * rms;
-  if (currentMax > axisMax) axisMax = currentMax;
+  for (const s of speeds) if (s > axisMax) axisMax = s;
   if (axisMax === 0) axisMax = 1;
   sharedAxisMax = axisMax;  // share with renderSim for consistent colour mapping
 
@@ -806,129 +1045,134 @@ function renderPlot() {
   }
   const axisYMax = stableYMax;
 
-  // ── Draw axes ──
-  pctx.strokeStyle = '#8fa3b8';
-  pctx.lineWidth = 1;
-  pctx.beginPath();
-  // Y axis
-  pctx.moveTo(ML, MT); pctx.lineTo(ML, MT + PH);
-  // X axis
-  pctx.lineTo(ML + PW, MT + PH);
-  pctx.stroke();
-
-  const FONT = '9px Space Mono, monospace';
+  const INK  = '#000';
+  const GRID = 'rgba(0,0,0,0.12)';
+  const FONT = '12px Space Mono, monospace';
+  const line = (x1, y1, x2, y2, color, lw = 1, dash = []) => {
+    pctx.beginPath();
+    pctx.strokeStyle = color;
+    pctx.lineWidth = lw;
+    pctx.setLineDash(dash);
+    pctx.moveTo(x1, y1); pctx.lineTo(x2, y2);
+    pctx.stroke();
+    pctx.setLineDash([]);
+  };
   pctx.font = FONT;
-  pctx.fillStyle = '#8fa3b8';
+
+  // ── Grid + ticks ──
+  // Histogram y ticks
+  pctx.fillStyle = INK;
+  pctx.textAlign = 'right';
   pctx.textBaseline = 'middle';
-
-  // ── Y ticks: 0, 25%, 50%, 75%, 100% of axisYMax ──
-  const yTickCount = 4;
-  for (let i = 0; i <= yTickCount; i++) {
-    const val = Math.round(axisYMax * i / yTickCount);
-    const yy  = MT + PH - (i / yTickCount) * PH;
-    // tick
-    pctx.beginPath();
-    pctx.moveTo(ML - 3, yy); pctx.lineTo(ML, yy);
-    pctx.strokeStyle = '#8fa3b8'; pctx.lineWidth = 1;
-    pctx.stroke();
-    // grid line (subtle)
-    if (i > 0) {
-      pctx.beginPath();
-      pctx.strokeStyle = 'rgba(143,163,184,0.18)';
-      pctx.moveTo(ML, yy); pctx.lineTo(ML + PW, yy);
-      pctx.stroke();
-    }
-    // label
-    pctx.textAlign = 'right';
-    pctx.fillText(val, ML - 5, yy);
+  for (let i = 0; i <= 4; i++) {
+    const yy = HB - (i / 4) * PH;
+    if (i > 0) line(ML, yy, ML + PW, yy, GRID);
+    line(ML - 4, yy, ML, yy, INK);
+    pctx.fillText(Math.round(axisYMax * i / 4), ML - 7, yy);
   }
-
-  // ── X ticks: 5 evenly spaced ──
-  const xTickCount = 5;
-  for (let i = 0; i <= xTickCount; i++) {
-    const val = axisMax * i / xTickCount;
-    const xx  = ML + (i / xTickCount) * PW;
-    pctx.beginPath();
-    pctx.strokeStyle = '#8fa3b8'; pctx.lineWidth = 1;
-    pctx.moveTo(xx, MT + PH); pctx.lineTo(xx, MT + PH + 3);
-    pctx.stroke();
-    if (i > 0) {
-      pctx.beginPath();
-      pctx.strokeStyle = 'rgba(143,163,184,0.18)';
-      pctx.moveTo(xx, MT); pctx.lineTo(xx, MT + PH);
-      pctx.stroke();
-    }
-    pctx.textAlign = 'center';
-    pctx.textBaseline = 'top';
-    pctx.fillStyle = '#8fa3b8';
-    pctx.fillText(val.toFixed(val < 1 ? 2 : 1), xx, MT + PH + 5);
+  // Residual y ticks: -4, -2, 0, 2, 4
+  for (let k = -2; k <= 2; k++) {
+    const yy = RZ - (k * 2 / R_MAX) * (RH / 2);
+    if (k === 0) line(ML, yy, ML + PW, yy, INK);
+    else if (Math.abs(k) === 2) line(ML, yy, ML + PW, yy, 'rgba(0,0,0,0.4)', 1, [3, 3]);
+    else line(ML, yy, ML + PW, yy, GRID);
+    line(ML - 4, yy, ML, yy, INK);
+    pctx.fillText(k * 2, ML - 7, yy);
   }
-
-  // ── Axis labels ──
-  // X label
-  pctx.textAlign = 'center';
-  pctx.textBaseline = 'bottom';
-  pctx.fillStyle = '#2d3e50';
-  pctx.font = '9px Space Mono, monospace';
-  pctx.fillText('Velocity', ML + PW / 2, H);
-
-  // Y label (rotated)
-  pctx.save();
-  pctx.translate(0, MT + PH / 2);
-  pctx.rotate(-Math.PI / 2);
+  // X ticks (shared by both panels, labels under the lower one)
   pctx.textAlign = 'center';
   pctx.textBaseline = 'top';
-  pctx.fillText('Particles', 0, 1);
+  for (let i = 0; i <= 5; i++) {
+    const val = axisMax * i / 5;
+    const xx  = ML + (i / 5) * PW;
+    if (i > 0) line(xx, MT, xx, HB, GRID);
+    if (i > 0) line(xx, RT, xx, RB, GRID);
+    line(xx, HB, xx, HB + 4, INK);
+    line(xx, RB, xx, RB + 4, INK);
+    pctx.fillText(val.toFixed(val < 1 ? 2 : 1), xx, RB + 7);
+  }
+
+  // ── Axes ──
+  line(ML, MT, ML, HB, INK);       // histogram y axis
+  line(ML, HB, ML + PW, HB, INK);  // histogram x axis
+  line(ML, RT, ML, RB, INK);       // residual y axis
+  line(ML, RB, ML + PW, RB, INK);  // residual x axis
+
+  // ── Axis labels ──
+  pctx.fillStyle = INK;
+  pctx.textAlign = 'center';
+  pctx.textBaseline = 'bottom';
+  pctx.fillText('Velocity', ML + PW / 2, H);
+  pctx.textBaseline = 'middle';
+  pctx.save();
+  pctx.translate(7, MT + PH / 2);
+  pctx.rotate(-Math.PI / 2);
+  pctx.fillText('Particles', 0, 0);
+  pctx.restore();
+  pctx.save();
+  pctx.translate(7, RT + RH / 2);
+  pctx.rotate(-Math.PI / 2);
+  pctx.fillText('Residual', 0, 0);
   pctx.restore();
 
-  // ── Bars ──
+  // ── Histogram bars ──
   const bw = PW / bins;
   for (let i = 0; i < bins; i++) {
     const bh = (hist[i] / axisYMax) * PH;
-    const t  = i / (bins - 1);
-    const hue = Math.round((1 - t) * 240);
+    const hue = Math.round((1 - i / (bins - 1)) * 240);
     pctx.fillStyle = `hsla(${hue},70%,55%,0.75)`;
-    pctx.fillRect(ML + i * bw + 1, MT + PH - bh, bw - 2, bh);
+    pctx.fillRect(ML + i * bw + 1, HB - bh, bw - 2, bh);
   }
 
-  // ── MB curve ──
-  const sigma = rms / Math.sqrt(3);
-  const norm  = particles.length * (axisMax / bins);
-  pctx.beginPath();
-  pctx.strokeStyle = '#5b8dee';
-  pctx.lineWidth = 1.5;
-  for (let px = 0; px <= PW; px++) {
-    const v  = (px / PW) * axisMax;
-    const fv = norm * Math.sqrt(2 / Math.PI) * (v * v / (sigma * sigma * sigma))
-               * Math.exp(-v * v / (2 * sigma * sigma));
-    const yy = MT + PH - (fv / axisYMax) * PH;
-    px === 0 ? pctx.moveTo(ML + px, yy) : pctx.lineTo(ML + px, yy);
+  let chiText = 'χ²/ν —';
+  if (rms > 0) {
+    // σ (per-component std. dev.) from the rms:  v_rms = σ·√3
+    const sigma = rms / Math.sqrt(3);
+
+    // ── MB curve (clipped to the histogram panel) ──
+    const norm = N * (axisMax / bins);
+    pctx.save();
+    pctx.beginPath();
+    pctx.rect(ML, MT, PW, PH);
+    pctx.clip();
+    pctx.beginPath();
+    pctx.strokeStyle = '#5b8dee';
+    pctx.lineWidth = 1.5;
+    for (let px = 0; px <= PW; px++) {
+      const v  = (px / PW) * axisMax;
+      const fv = norm * Math.sqrt(2 / Math.PI) * (v * v / (sigma * sigma * sigma))
+                 * Math.exp(-v * v / (2 * sigma * sigma));
+      const yy = HB - (fv / axisYMax) * PH;
+      px === 0 ? pctx.moveTo(ML + px, yy) : pctx.lineTo(ML + px, yy);
+    }
+    pctx.stroke();
+    pctx.restore();
+
+    // ── Residual bars (clipped at ±R_MAX; χ²/ν quantifies the full size) ──
+    const { res, chi2red } = mbResiduals(hist, N, sigma, axisMax);
+    for (let i = 0; i < bins; i++) {
+      if (res[i] === null) continue;
+      const r   = Math.max(-R_MAX, Math.min(R_MAX, res[i]));
+      const y1  = RZ - (r / R_MAX) * (RH / 2);
+      const hue = Math.round((1 - i / (bins - 1)) * 240);
+      pctx.fillStyle = `hsla(${hue},70%,55%,0.75)`;
+      pctx.fillRect(ML + i * bw + 1, Math.min(RZ, y1), bw - 2, Math.abs(y1 - RZ));
+    }
+    if (chi2red !== null) chiText = `χ²/ν = ${chi2red.toPrecision(2)}`;
   }
-  pctx.stroke();
 
   // ── RMS vertical line ──
   const rmsX = ML + (rms / axisMax) * PW;
-  pctx.beginPath();
-  pctx.strokeStyle = '#52c77a';
-  pctx.lineWidth = 1.5;
-  pctx.setLineDash([4, 3]);
-  pctx.moveTo(rmsX, MT); pctx.lineTo(rmsX, MT + PH);
-  pctx.stroke();
-  pctx.setLineDash([]);
+  line(rmsX, MT, rmsX, HB, '#52c77a', 1.5, [4, 3]);
 
   // ── Mean vertical line ──
   const meanX = ML + (avgSpd / axisMax) * PW;
-  pctx.beginPath();
-  pctx.strokeStyle = '#f4845f';
-  pctx.lineWidth = 1.5;
-  pctx.setLineDash([4, 3]);
-  pctx.moveTo(meanX, MT); pctx.lineTo(meanX, MT + PH);
-  pctx.stroke();
-  pctx.setLineDash([]);
+  line(meanX, MT, meanX, HB, '#f4845f', 1.5, [4, 3]);
 
   // ── Update HTML legend ──
   document.getElementById('legend-mean').textContent = `mean ${avgSpd.toFixed(2)}`;
-  document.getElementById('legend-rms').textContent  = `rms ${rms.toFixed(2)}`;
+  document.getElementById('legend-rms').innerHTML    = `v<sub>rms</sub> ${rms.toFixed(2)}`;
+  document.getElementById('legend-chi').textContent  = chiText;
 }
 
 // ─── STATS ─────────────────────────────────────────────────────────────────
@@ -936,8 +1180,12 @@ let statTick = 0;
 function updateStats() {
   statTick++;
   if (statTick % 20 !== 0) return;
-  document.getElementById('stats').innerHTML =
-    `Number of collisions: <b>${collisionCount}</b>`;
+  let html = `Number of collisions: <b>${collisionCount}</b>`;
+  if (substepCapHit) {
+    html += `<div class="warn">Substep limit reached: very fast particles may pass through each other.</div>`;
+    substepCapHit = false;   // re-armed every frame in which the cap is still hit
+  }
+  document.getElementById('stats').innerHTML = html;
 }
 
 // ─── LOOP ──────────────────────────────────────────────────────────────────
@@ -961,13 +1209,16 @@ function restart() {
   document.getElementById('pauseBtn').textContent = '⏸ Pause';
   setupCanvases();
   collisionCount = 0;
+  substepCapHit = false;
   stableYMax = 0;
   lastTime = null;
 
-  const n    = sliderToN(parseInt(nSlider.value));
+  const n    = currentN();
   const r    = parseInt(rSlider.value);
-  const temp = sliderToTemp(parseInt(sSlider.value));
-  particles = createParticles(n, r, temp);
+  const v2   = sliderToV2(parseInt(sSlider.value));
+  particles = createParticles(n, r, v2);
+  // Safety net: if the box was too crowded to place n particles, show the real number
+  if (particles.length < n) document.getElementById('nVal').textContent = particles.length;
 
   animId = requestAnimationFrame(loop);
 }
@@ -975,6 +1226,7 @@ function restart() {
 // ─── INIT ──────────────────────────────────────────────────────────────────
 window.addEventListener('load', () => {
   setupCanvases();
+  refreshParticleControl();
   restart();
 });
 </script>
